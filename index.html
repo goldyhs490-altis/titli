@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Magical Flight Card for Bhagyashree</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* --- General Setup & Background --- */
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000; 
+            font-family: 'Times New Roman', serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        .card-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            /* **IMPORTANT: Ensure 'image.jpg' is in the same folder** */
+            background-image: url('image.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            transition: opacity 1s ease-in-out;
+            opacity: 0; /* Hidden initially */
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); 
+        }
+
+        /* --- Text Display & Animation --- */
+        .message-box {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            max-width: 90%;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.7); 
+            overflow: hidden;
+        }
+
+        .message-line {
+            display: none;
+            font-size: 2.8em; 
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        /* Keyframe for the Text Fade-In and Zoom effect */
+        @keyframes line-appear {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .message-line.active {
+            display: block;
+            animation: line-appear 1.5s ease-out forwards; 
+        }
+
+        /* --- Firefly Effect (CSS is the same) --- */
+        .fireflies {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .fireflies span {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffc107, 0 0 20px #ffc107, 0 0 40px #ffc107; 
+            opacity: 0;
+            animation: firefly-move 10s linear infinite, firefly-blink 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes firefly-move {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(15vw, -10vh) scale(1.2); }
+            50% { transform: translate(5vw, 20vh) scale(0.8); }
+            75% { transform: translate(-10vw, -5vh) scale(1.1); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        @keyframes firefly-blink {
+            0% { opacity: 0; }
+            50% { opacity: 0.9; }
+            100% { opacity: 0; }
+        }
+
+        .fireflies span:nth-child(1) { top: 10%; left: 10%; animation-duration: 8s; animation-delay: 0.5s; }
+        .fireflies span:nth-child(2) { top: 80%; left: 90%; animation-duration: 12s; animation-delay: 1s; }
+        .fireflies span:nth-child(3) { top: 50%; left: 30%; animation-duration: 9s; animation-delay: 2s; }
+        .fireflies span:nth-child(4) { top: 20%; left: 70%; animation-duration: 15s; animation-delay: 3s; }
+        .fireflies span:nth-child(5) { top: 90%; left: 40%; animation-duration: 10s; animation-delay: 1.5s; }
+        .fireflies span:nth-child(6) { top: 40%; left: 85%; animation-duration: 7s; animation-delay: 2.5s; }
+        .fireflies span:nth-child(7) { top: 65%; left: 15%; animation-duration: 13s; animation-delay: 0s; }
+
+
+        /* --- Landing Page and Airplane Setup --- */
+        .landing-page {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            background-color: #111;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .start-button {
+            padding: 15px 30px;
+            font-size: 1.5em;
+            cursor: pointer;
+            border: 2px solid #fff;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .start-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .airplane-icon {
+            font-size: 5em;
+            color: #fff;
+            transition: transform 1.5s ease-in;
+            /* Centered Start Position (Updated for better visual) */
+            transform: translateX(0); 
+        }
+
+        .airplane-icon.fly-away {
+            /* Fly to the top right corner */
+            transform: translateX(100vw) translateY(-50vh) rotate(45deg); 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="landing-page" id="landingPage">
+        <div class="airplane-icon" id="airplane">
+            <i class="fas fa-paper-plane"></i>
+        </div>
+        <button class="start-button" onclick="startCard()">
+            Click to Start the Journey!
+        </button>
+    </div>
+
+
+    <div class="card-container" id="mainCard">
+        <div class="overlay"></div>
+        
+        <div class="fireflies">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="message-box">
+            <div id="messageDisplay"></div>
+        </div>
+    </div>
+
+    <audio id="backgroundMusic" src="titli.mp3" loop></audio> 
+
+    <script>
+        const messages = [
+            "Meri jaan 😁",
+            "Mera pyara baby 🤗",
+            "Tum bhoot pyari ho 🧿❤️",
+            "Cute ho, sweet ho, ",
+            "Ajj yeh sab nahi kahunga...",
+            "Kyuki yeh to universal truth hai na 😙",
+            "Ajj tumhe jana hai Pune...",
+            "i hope safar aacha jaye baby ka 😁",
+            "and Specs, charger,documents etc sab lein liya na yaad se?🤔",
+            "baki mujhe yahi kehna tha ki 🙂‍",
+            "Be safe, meri jaan! 🥰",
+            "dhyaan se jana mere golgappe",
+            "and kuch snacks rakh lena in case bhook lage🍕",
+            "Have a great flight ✈️ meri jaan 😘",
+            "I love you soooo much! ❤️✨" 
+        ];
+
+        let currentLine = 0;
+        const displayElement = document.getElementById('messageDisplay');
+        const mainCard = document.getElementById('mainCard');
+        const landingPage = document.getElementById('landingPage');
+        const airplane = document.getElementById('airplane');
+        const music = document.getElementById('backgroundMusic');
+        const intervalTime = 5000; // 5 seconds
+
+        function displayNextLine() {
+            if (currentLine < messages.length) {
+                // Clear the previous line instantly for a cleaner transition
+                displayElement.innerHTML = ''; 
+
+                // Create and display the new line
+                const newLine = document.createElement('div');
+                newLine.classList.add('message-line');
+                newLine.innerHTML = messages[currentLine];
+                displayElement.appendChild(newLine);
+                
+                // Trigger the fade-in and zoom animation
+                setTimeout(() => {
+                    newLine.classList.add('active');
+                }, 50); 
+
+                currentLine++;
+            } else {
+                // Stop the interval after all lines are shown
+                clearInterval(messageInterval);
+                console.log("Message complete!");
+            }
+        }
+
+        function startCard() {
+            // 1. Start Airplane Animation
+            airplane.classList.add('fly-away');
+
+            // 2. Wait for animation, then hide landing page and show card
+            setTimeout(() => {
+                landingPage.style.display = 'none';
+                mainCard.style.opacity = '1';
+                
+                // 3. Start Music (Requires user interaction, which the click provides)
+                music.play().catch(error => {
+                    console.log("Autoplay blocked. User interaction needed to play music.");
+                });
+
+                // 4. Start Text Display
+                displayNextLine(); 
+                const messageInterval = setInterval(displayNextLine, intervalTime); 
+
+            }, 1500); // 1.5 seconds delay to allow airplane to fly off
+        }
+
+    </script>
+</body>
+</html>
